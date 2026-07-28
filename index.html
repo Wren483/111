@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>基于迈克尔逊干涉仪的微弱电信号光电检测实验 - 虚拟仿真</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    /* ========== CSS Reset & Base ========== */
+    *, *::before, *::after {
+      margin: 0; padding: 0; box-sizing: border-box;
+    }
+
+    :root {
+      --bg-primary: #0a1628;
+      --bg-secondary: #0f1f3a;
+      --bg-tertiary: #162744;
+      --bg-card: #0f1f3a;
+      --bg-hover: #1a3458;
+      --accent: #00d4ff;
+      --accent-dim: rgba(0, 212, 255, 0.15);
+      --wave-green: #00ff88;
+      --text-primary: #e0e8f0;
+      --text-secondary: #8899aa;
+      --text-muted: #5a6a7a;
+      --border: #1a3a5c;
+      --success: #00e676;
+      --warning: #ffab00;
+      --danger: #ff5252;
+      --radius: 8px;
+      --radius-lg: 12px;
+      --transition: 0.25s ease;
+    }
+
+    body {
+      font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ========== 顶部标题栏 ========== */
+    .header {
+      background: linear-gradient(135deg, #0a1628 0%, #0f1f3a 50%, #0a1628 100%);
+      padding: 20px 40px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    .header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #00d4ff, #00ff88);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 2px;
+    }
+    .header .subtitle {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* ========== 导航 ========== */
+    .tab-nav {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      padding: 0 20px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      padding: 14px 22px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      position: relative;
+      transition: var(--transition);
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+    .tab-btn.active {
+      color: var(--accent);
+    }
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 20%;
+      right: 20%;
+      height: 3px;
+      background: var(--accent);
+      border-radius: 3px 3px 0 0;
+    }
+
+    /* ========== 主内容区 ========== */
+    .main-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ========== 卡片 ========== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title .icon {
+      font-size: 1.2rem;
+    }
+
+    /* ========== 折叠面板 ========== */
+    .accordion-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 8px;
+      overflow: hidden;
+      background: var(--bg-secondary);
+    }
+    .accordion-header {
+      padding: 14px 20px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: var(--transition);
+      font-weight: 500;
+    }
+    .accordion-header:hover {
+      background: var(--bg-hover);
+    }
+    .accordion-header .arrow {
+      transition: transform 0.3s ease;
+      color: var(--accent);
+      font-size: 1.2rem;
+    }
+    .accordion-item.open .accordion-header .arrow {
+      transform: rotate(180deg);
+    }
+    .accordion-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+    }
+    .accordion-item.open .accordion-body {
+      max-height: 2000px;
+    }
+    .accordion-content {
+      padding: 0 20px 20px;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      line-height: 1.8;
+    }
+    .accordion-content p { margin-bottom: 8px; }
+    .accordion-content ul, .accordion-content ol {
+      padding-left: 20px;
+      margin-bottom: 8px;
+    }
+    .accordion-content li { margin-bottom: 4px; }
+
+    /* ========== 仿真模块布局 ========== */
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+    }
+    .control-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+    .control-group {
+      margin-bottom: 20px;
+    }
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .control-group label .val {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .control-group input[type="range"] {
+      width: 100%;
+      -webkit-appearance: none;
+      height: 6px;
+      background: var(--bg-tertiary);
+      border-radius: 3px;
+      outline: none;
+    }
+    .control-group input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      background: var(--accent);
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(0, 212, 255, 0.4);
+      transition: var(--transition);
+    }
+    .control-group input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .radio-btn {
+      flex: 1;
+      padding: 8px 12px;
+      text-align: center;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      transition: var(--transition);
+      font-family: inherit;
+      min-width: 60px;
+    }
+    .radio-btn:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+    .radio-btn.selected {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      background: var(--accent-dim);
+      color: var(--accent);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-family: inherit;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover {
+      background: var(--accent);
+      color: var(--bg-primary);
+    }
+    .btn.primary {
+      background: var(--accent);
+      color: var(--bg-primary);
+      font-weight: 600;
+    }
+    .btn.primary:hover {
+      opacity: 0.9;
+    }
+    .btn.danger {
+      border-color: var(--danger);
+      background: rgba(255, 82, 82, 0.1);
+      color: var(--danger);
+    }
+    .btn.danger:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+    .btn.small {
+      padding: 5px 12px;
+      font-size: 0.75rem;
+    }
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ========== 可视化面板 ========== */
+    .viz-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .viz-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      text-align: center;
+    }
+    .viz-card canvas {
+      display: block;
+      margin: 0 auto;
+      border-radius: var(--radius);
+      background: #080c14;
+    }
+    .viz-label {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 8px;
+    }
+
+    .live-data {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      padding: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+    .live-data .item {
+      text-align: center;
+    }
+    .live-data .item .label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .live-data .item .value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-family: "Consolas", "Courier New", monospace;
+    }
+
+    /* ========== 数据表格 ========== */
+    .table-wrapper {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    table th {
+      background: var(--bg-tertiary);
+      padding: 10px 14px;
+      text-align: center;
+      color: var(--accent);
+      font-weight: 600;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+    table td {
+      padding: 8px 14px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    table tbody tr:hover {
+      background: var(--bg-hover);
+    }
+    .empty-table {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* ========== 数据分析 ========== */
+    .analysis-layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 16px;
+    }
+    .stats-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+    .stat-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .stat-item:last-child { border-bottom: none; }
+    .stat-item .label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .stat-item .value {
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      font-family: "Consolas", "Courier New", monospace;
+    }
+    .stat-item .value.highlight {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* ========== 标定与反演 ========== */
+    .calibration-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .calibration-status {
+      padding: 12px;
+      background: var(--bg-tertiary);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+    }
+    .result-box {
+      padding: 16px;
+      background: var(--bg-tertiary);
+      border-radius: var(--radius);
+      margin-top: 12px;
+    }
+    .result-box.success {
+      border-left: 3px solid var(--success);
+    }
+    .result-box.warning {
+      border-left: 3px solid var(--warning);
+    }
+    .rating {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+    .rating.excellent { color: var(--success); }
+    .rating.good { color: #00e5ff; }
+    .rating.pass { color: var(--warning); }
+    .rating.fail { color: var(--danger); }
+
+    /* ========== 公式显示 ========== */
+    .formula {
+      display: inline-block;
+      background: var(--bg-tertiary);
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-family: "Consolas", "Courier New", monospace;
+      color: var(--accent);
+      font-size: 0.9rem;
+    }
+    .formula-block {
+      display: block;
+      padding: 12px 16px;
+      margin: 8px 0;
+      text-align: center;
+      font-size: 1rem;
+    }
+
+    /* ========== 提示与标记 ========== */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .badge.weak { background: rgba(0, 255, 136, 0.15); color: #00ff88; }
+    .badge.strong { background: rgba(0, 212, 255, 0.15); color: #00d4ff; }
+
+    /* ========== 响应式 ========== */
+    @media (max-width: 1024px) {
+      .sim-layout { grid-template-columns: 1fr; }
+      .analysis-layout { grid-template-columns: 1fr; }
+      .calibration-layout { grid-template-columns: 1fr; }
+      .live-data { gap: 12px; }
+      .tab-btn { padding: 12px 14px; font-size: 0.8rem; }
+    }
+    @media (max-width: 640px) {
+      .header { padding: 14px 16px; }
+      .header h1 { font-size: 1.1rem; }
+      .main-container { padding: 10px; }
+      .card { padding: 14px; }
+      .tab-nav { gap: 1px; }
+      .tab-btn { padding: 10px 10px; font-size: 0.72rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== 顶部标题 ========== -->
+  <div class="header">
+    <h1>🔬 基于迈克尔逊干涉仪的微弱电信号光电检测实验</h1>
+    <div class="subtitle">虚拟仿真实验平台 · Virtual Simulation Lab</div>
+  </div>
+
+  <!-- ========== 导航标签 ========== -->
+  <nav class="tab-nav">
+    <button class="tab-btn active" data-tab="overview">📖 实验概述</button>
+    <button class="tab-btn" data-tab="simulation">🎮 虚拟仿真</button>
+    <button class="tab-btn" data-tab="recording">📊 数据记录</button>
+    <button class="tab-btn" data-tab="analysis">📈 数据分析</button>
+    <button class="tab-btn" data-tab="calibration">🎯 标定与反演</button>
+  </nav>
+
+  <!-- ========== 主内容区 ========== -->
+  <div class="main-container">
+
+    <!-- ===== 模块1：实验概述 ===== -->
+    <div class="tab-content active" id="tab-overview">
+      <div class="card">
+        <div class="card-title"><span class="icon">📋</span> 实验概述</div>
+        <div class="accordion-list">
+
+          <!-- 实验目的 -->
+          <div class="accordion-item open">
+            <div class="accordion-header">
+              <span>🎯 一、实验目的</span>
+              <span class="arrow">▼</span>
+            </div>
+            <div class="accordion-body">
+              <div class="accordion-content">
+                <ol>
+                  <li>掌握半导体激光器的电光调制特性及其在微弱信号检测中的应用；</li>
+                  <li>理解迈克尔逊干涉仪的光学放大原理，并用于微弱电信号的间接测量；</li>
+                  <li>掌握光电探测、选频放大与示波器波形分析的联合使用方法；</li>
+                  <li>建立"电–光–电"转换链路，实现1~10 mV级微弱交变电压信号的定量检测；</li>
+                  <li>学会进行系统标定、线性拟合与不确定度分析。</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <!-- 实验原理 -->
+          <div class="accordion-item">
+            <div class="accordion-header">
+              <span>💡 二、实验原理</span>
+              <span class="arrow">▼</span>
+            </div>
+            <div class="accordion-body">
+              <div class="accordion-content">
+                <p><strong>1. 半导体激光器的电光调制特性</strong></p>
+                <p>激光器在阈值以上线性工作区，注入电流的小幅变化会引起输出光强的线性变化，同时伴随微小的波长漂移（载流子效应与热效应）。本实验利用电流–光强线性关系，将微弱电信号调制为光强波动。</p>
+
+                <p><strong>2. 迈克尔逊干涉仪的光学放大机制</strong></p>
+                <p>调制后的激光进入迈克尔逊干涉仪，形成等倾干涉圆环。光强的周期性变化将转化为干涉条纹明暗的周期性振动，实现了微弱信号的光学可视化与宏观化。</p>
+
+                <p><strong>3. 光电检测与信号复原</strong></p>
+                <p>干涉光由光电探测器接收并转换为电信号，经选频放大器放大后输入示波器，通过读取幅值还原原始微弱电压信号的频率与幅值。</p>
+
+                <p><strong>4. 系统标定与反演公式</strong></p>
+                <p>系统输入–输出关系为线性：</p>
+                <span class="formula formula-block">U<sub>amp</sub> = K · Δu</span>
+                <p>通过已知标准电压标定系统灵敏度 <em>K</em>，再反演未知信号幅值：</p>
+                <span class="formula formula-block">Δu<sub>x</sub> = U<sub>amp,x</sub> / K</span>
+                <p>信号链路：<strong>电信号 → 光强调制 → 干涉仪光学放大 → 光电转换 → 选频放大 → 示波器显示</strong></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 实验仪器 -->
+          <div class="accordion-item">
+            <div class="accordion-header">
+              <span>🔧 三、实验仪器</span>
+              <span class="arrow">▼</span>
+            </div>
+            <div class="accordion-body">
+              <div class="accordion-content">
+                <table>
+                  <thead><tr><th>仪器名称</th><th>数量</th><th>说明</th></tr></thead>
+                  <tbody>
+                    <tr><td>半导体激光器（520 nm，80 mW）</td><td>1台</td><td>改装后含直流偏置与交流调制输入端</td></tr>
+                    <tr><td>迈克尔逊干涉仪套装</td><td>1套</td><td>含分束器、补偿板、平面镜</td></tr>
+                    <tr><td>光电探测器（光电二极管）</td><td>1个</td><td>用于光信号转电信号</td></tr>
+                    <tr><td>选频放大器</td><td>1台</td><td>放大倍数150×~300×</td></tr>
+                    <tr><td>数字示波器</td><td>1台</td><td>用于波形显示与幅值读取</td></tr>
+                    <tr><td>信号发生器</td><td>1台</td><td>输出可调幅值（mV级）正弦波</td></tr>
+                    <tr><td>屏蔽导线及电源线</td><td>若干</td><td>用于连接与接地</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 实验步骤 -->
+          <div class="accordion-item">
+            <div class="accordion-header">
+              <span>📝 四、实验步骤</span>
+              <span class="arrow">▼</span>
+            </div>
+            <div class="accordion-body">
+              <div class="accordion-content">
+                <p><strong>1. 实验前准备</strong></p>
+                <ul>
+                  <li>检查仪器，接通电源并预热15分钟；</li>
+                  <li>按原理图连接电路，屏蔽线单端接地；</li>
+                  <li>示波器调至合适量程（如20 mV/div），校准零点；</li>
+                  <li>信号发生器设定为正弦波，频率适中（如1 kHz）。</li>
+                </ul>
+                <p><strong>2. 系统标定（10 mV间隔，10组×10次）</strong></p>
+                <ul>
+                  <li>输入10 mV标准信号，待稳定后连续读取10次示波器输出幅值；</li>
+                  <li>按10 mV步进增加至100 mV，每点重复测量；</li>
+                  <li>记录数据，绘制输入–输出曲线，计算系统灵敏度 K。</li>
+                </ul>
+                <p><strong>3. 微弱信号测量（1 mV间隔，10组×10次）</strong></p>
+                <ul>
+                  <li>输入1 mV信号，稳定后重复读取10次；</li>
+                  <li>按1 mV步进增加至10 mV，每点重复测量；</li>
+                  <li>记录数据，用于线性验证与反演计算。</li>
+                </ul>
+                <p><strong>4. 数据记录与处理</strong></p>
+                <ul>
+                  <li>记录每组10次读数的平均值；</li>
+                  <li>计算线性拟合方程与相关系数；</li>
+                  <li>分析不确定度（A类、B类及合成）。</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- 结论 -->
+          <div class="accordion-item">
+            <div class="accordion-header">
+              <span>✅ 五、实验结论</span>
+              <span class="arrow">▼</span>
+            </div>
+            <div class="accordion-body">
+              <div class="accordion-content">
+                <ul>
+                  <li>本系统在1~10 mV微弱区间及10~100 mV区间均呈现良好线性响应；</li>
+                  <li>10 mV区间线性度更优（R² ≈ 0.9815），适用于系统标定；</li>
+                  <li>1 mV区间标定方程（R² ≈ 0.706）可用于微弱信号定量反演；</li>
+                  <li>不确定度满足实验精度要求，验证了"电–光–电"间接测量方案的可行性与抗干扰优势。</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 模块2：虚拟仿真 ===== -->
+    <div class="tab-content" id="tab-simulation">
+      <div class="sim-layout">
+        <!-- 左侧控制面板 -->
+        <div class="control-panel">
+          <div class="card-title"><span class="icon">⚙</span> 参数控制</div>
+
+          <div class="control-group">
+            <label>信号幅值 (mV) <span class="val" id="val-amplitude">5.0</span></label>
+            <input type="range" id="slider-amplitude" min="0" max="100" value="5" step="0.1">
+          </div>
+
+          <div class="control-group">
+            <label>信号频率 (Hz) <span class="val" id="val-frequency">1000</span></label>
+            <input type="range" id="slider-frequency" min="100" max="10000" value="1000" step="10">
+          </div>
+
+          <div class="control-group">
+            <label>放大器增益</label>
+            <div class="radio-group">
+              <button class="radio-btn selected" data-key="amplifierGain" data-val="150">150×</button>
+              <button class="radio-btn" data-key="amplifierGain" data-val="300">300×</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>示波器量程 (V)</label>
+            <div class="radio-group">
+              <button class="radio-btn" data-key="scopeRange" data-val="0.5">0.5V</button>
+              <button class="radio-btn selected" data-key="scopeRange" data-val="1.0">1.0V</button>
+              <button class="radio-btn" data-key="scopeRange" data-val="2.0">2.0V</button>
+              <button class="radio-btn" data-key="scopeRange" data-val="5.0">5.0V</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>工作模式</label>
+            <div class="radio-group">
+              <button class="radio-btn selected" data-mode="calibration">标定模式</button>
+              <button class="radio-btn" data-mode="measurement">测量模式</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>噪声水平 <span class="val" id="val-noise">0.75%</span></label>
+            <input type="range" id="slider-noise" min="0.1" max="2.0" value="0.75" step="0.05">
+          </div>
+
+          <div class="btn-group" style="margin-top: 8px;">
+            <button class="btn primary" id="btn-toggle-run">▶ 开始仿真</button>
+            <button class="btn" id="btn-record-current">📋 记录数据</button>
+          </div>
+
+          <div class="live-data" style="margin-top: 16px;">
+            <div class="item">
+              <div class="label">输入电压</div>
+              <div class="value" id="live-input">5.00 mV</div>
+            </div>
+            <div class="item">
+              <div class="label">系统灵敏度 K</div>
+              <div class="value" id="live-sensitivity">0.00140 V/mV</div>
+            </div>
+            <div class="item">
+              <div class="label">放大后输出</div>
+              <div class="value" id="live-output">-- V</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧可视化面板 -->
+        <div class="viz-panel">
+          <div class="viz-card">
+            <canvas id="canvas-fringe" width="400" height="400"></canvas>
+            <div class="viz-label">迈克尔逊干涉仪 — 等倾干涉圆环（实时动态）</div>
+          </div>
+          <div class="viz-card">
+            <canvas id="canvas-scope" width="600" height="250"></canvas>
+            <div class="viz-label">数字示波器 — CH1 波形显示</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 模块3：数据记录 ===== -->
+    <div class="tab-content" id="tab-recording">
+      <div class="card">
+        <div class="card-title"><span class="icon">📊</span> 数据记录表</div>
+        <div class="btn-group" style="margin-bottom: 16px;">
+          <button class="btn" id="btn-record-manual">📋 手动记录</button>
+          <button class="btn" id="btn-auto-record">⏱ 自动记录（每2秒）</button>
+          <button class="btn" id="btn-export-csv">📥 导出 CSV</button>
+          <button class="btn danger" id="btn-clear-records">🗑 清空数据</button>
+        </div>
+        <div class="table-wrapper">
+          <table id="data-table">
+            <thead>
+              <tr>
+                <th>序号</th>
+                <th>输入电压 U<sub>in</sub> (mV)</th>
+                <th>输出电压 U<sub>out</sub> (V)</th>
+                <th>放大器增益</th>
+                <th>灵敏度 K (V/mV)</th>
+                <th>备注</th>
+              </tr>
+            </thead>
+            <tbody id="data-table-body">
+              <tr class="empty-table"><td colspan="6">暂无数据，请先在仿真模块中记录数据</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 模块4：数据分析 ===== -->
+    <div class="tab-content" id="tab-analysis">
+      <div class="analysis-layout">
+        <div class="card">
+          <div class="card-title"><span class="icon">📈</span> 输入–输出特性曲线</div>
+          <canvas id="chart-analysis" width="600" height="400"></canvas>
+        </div>
+        <div class="stats-card">
+          <div class="card-title"><span class="icon">📐</span> 统计分析</div>
+          <div class="stat-item">
+            <div class="label">拟合方程</div>
+            <div class="value highlight" id="stat-formula">—</div>
+          </div>
+          <div class="stat-item">
+            <div class="label">相关系数 R²</div>
+            <div class="value highlight" id="stat-r2">—</div>
+          </div>
+          <div class="stat-item">
+            <div class="label">系统灵敏度 K</div>
+            <div class="value" id="stat-k">—</div>
+          </div>
+          <div class="stat-item">
+            <div class="label">A类不确定度 u<sub>A</sub>(K)</div>
+            <div class="value" id="stat-ua">—</div>
+          </div>
+          <div class="stat-item">
+            <div class="label">B类不确定度 u<sub>B</sub>(K)</div>
+            <div class="value" id="stat-ub">—</div>
+          </div>
+          <div class="stat-item">
+            <div class="label">合成不确定度 u<sub>c</sub>(K)</div>
+            <div class="value highlight" id="stat-uc">—</div>
+          </div>
+          <div class="stat-item">
+            <div class="label">数据点数</div>
+            <div class="value" id="stat-count">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 模块5：标定与反演 ===== -->
+    <div class="tab-content" id="tab-calibration">
+      <div class="calibration-layout">
+        <!-- 标定 -->
+        <div class="card">
+          <div class="card-title"><span class="icon">🔬</span> 系统标定</div>
+          <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 12px;">
+            使用已知标准信号（10~100 mV, 步进10 mV）标定系统灵敏度 K。
+          </p>
+          <div class="calibration-status" id="cal-status">
+            当前标定信号：<strong id="cal-current-signal">10 mV</strong> &nbsp;|&nbsp;
+            进度：<strong id="cal-progress">0/6</strong>
+          </div>
+          <div class="btn-group">
+            <button class="btn primary" id="btn-cal-record">📋 记录当前标定点</button>
+            <button class="btn" id="btn-cal-finish">✅ 完成标定</button>
+            <button class="btn danger" id="btn-cal-reset">🔄 重置标定</button>
+          </div>
+          <div class="result-box" id="cal-result" style="display:none;">
+            <strong>标定结果：</strong><br>
+            <span class="formula" id="cal-result-text">—</span>
+          </div>
+          <div style="margin-top: 12px;">
+            <strong style="font-size:0.85rem; color: var(--text-secondary);">已记录的标定点：</strong>
+            <div class="table-wrapper" style="margin-top: 6px;">
+              <table>
+                <thead><tr><th>步数</th><th>U<sub>in</sub> (mV)</th><th>U<sub>out</sub> (V)</th><th>K (V/mV)</th></tr></thead>
+                <tbody id="cal-table-body">
+                  <tr class="empty-table"><td colspan="4">暂无标定数据</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 反演 -->
+        <div class="card">
+          <div class="card-title"><span class="icon">🔍</span> 未知信号反演</div>
+          <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 12px;">
+            系统将生成一个随机未知信号（1~100 mV），请通过测量输出反推其幅值。
+          </p>
+          <div class="btn-group" style="margin-bottom: 16px;">
+            <button class="btn primary" id="btn-generate-unknown">🎲 生成未知信号</button>
+          </div>
+          <div class="calibration-status" id="inversion-status">
+            请先生成未知信号，然后调节仿真参数观察输出波形，估算原始信号幅值。
+          </div>
+          <div class="control-group" style="margin-top: 12px;">
+            <label>你的估计值 (mV) <span class="val" id="val-guess">—</span></label>
+            <input type="range" id="slider-guess" min="0.1" max="100" value="0.1" step="0.1" disabled>
+          </div>
+          <div style="margin-top: 12px;">
+            <button class="btn primary" id="btn-verify" disabled>✅ 验证结果</button>
+          </div>
+          <div class="result-box" id="inversion-result" style="display:none;">
+            <strong>验证结果：</strong><br>
+            真实值：<span id="inv-real">—</span> mV &nbsp;|&nbsp;
+            估计值：<span id="inv-guess">—</span> mV<br>
+            误差：<span id="inv-error">—</span> mV &nbsp;|&nbsp;
+            相对误差：<span id="inv-rel-error">—</span>%<br>
+            评级：<span class="rating" id="inv-rating">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ========== 脚本 ========== -->
+  <script src="simulation.js"></script>
+  <script src="visualization.js"></script>
+  <script>
+    (function() {
+      // ========== 初始化 ==========
+      const engine = new SimulationEngine();
+      const viz = new VisualizationEngine('canvas-fringe', 'canvas-scope');
+      viz.bindSimulation(engine);
+
+      let analysisChart = null;
+      let autoRecordInterval = null;
+
+      // 初始静态绘制
+      viz.drawStatic();
+      viz.startAnimation();
+
+      // ========== 标签页切换 ==========
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+          btn.classList.add('active');
+          const targetId = 'tab-' + btn.dataset.tab;
+          document.getElementById(targetId).classList.add('active');
+
+          // 切换到数据分析时刷新图表
+          if (btn.dataset.tab === 'analysis') {
+            refreshAnalysisChart();
+          }
+        });
+      });
+
+      // ========== 折叠面板 ==========
+      document.querySelectorAll('.accordion-header').forEach(header => {
+        header.addEventListener('click', () => {
+          const item = header.parentElement;
+          item.classList.toggle('open');
+        });
+      });
+
+      // ========== 滑块事件 ==========
+      const sliderAmplitude = document.getElementById('slider-amplitude');
+      const sliderFrequency = document.getElementById('slider-frequency');
+      const sliderNoise = document.getElementById('slider-noise');
+
+      sliderAmplitude.addEventListener('input', () => {
+        const val = parseFloat(sliderAmplitude.value);
+        engine.setParam('inputAmplitude', val);
+        document.getElementById('val-amplitude').textContent = val.toFixed(1);
+        updateLiveData();
+      });
+
+      sliderFrequency.addEventListener('input', () => {
+        const val = parseInt(sliderFrequency.value);
+        engine.setParam('inputFrequency', val);
+        document.getElementById('val-frequency').textContent = val;
+      });
+
+      sliderNoise.addEventListener('input', () => {
+        const val = parseFloat(sliderNoise.value);
+        engine.setParam('noiseLevel', val / 100);
+        document.getElementById('val-noise').textContent = val.toFixed(2) + '%';
+      });
+
+      // ========== 单选按钮 ==========
+      document.querySelectorAll('.radio-btn[data-key]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.key;
+          const val = parseFloat(btn.dataset.val);
+          const group = btn.parentElement;
+          group.querySelectorAll('.radio-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          engine.setParam(key, val);
+          updateLiveData();
+        });
+      });
+
+      // 模式切换
+      document.querySelectorAll('.radio-btn[data-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.mode;
+          const group = btn.parentElement;
+          group.querySelectorAll('.radio-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          engine.setMode(mode);
+        });
+      });
+
+      // ========== 仿真运行/暂停 ==========
+      const btnToggleRun = document.getElementById('btn-toggle-run');
+      btnToggleRun.addEventListener('click', () => {
+        engine.toggleRunning();
+        const running = engine.getState().isRunning;
+        btnToggleRun.textContent = running ? '⏸ 暂停仿真' : '▶ 开始仿真';
+        btnToggleRun.classList.toggle('primary', !running);
+      });
+
+      // ========== 实时数据更新 ==========
+      function updateLiveData() {
+        const state = engine.getState();
+        const K = engine.getSensitivityK();
+        const U_out = state.inputAmplitude * K * state.amplifierGain;
+
+        document.getElementById('live-input').textContent = state.inputAmplitude.toFixed(2) + ' mV';
+        document.getElementById('live-sensitivity').textContent = K.toFixed(5) + ' V/mV';
+        document.getElementById('live-output').textContent = U_out.toFixed(3) + ' V';
+
+        // 灵敏度区间标记
+        const sensEl = document.getElementById('live-sensitivity');
+        if (state.inputAmplitude <= 10) {
+          sensEl.style.color = '#00ff88';
+        } else {
+          sensEl.style.color = '#00d4ff';
+        }
+      }
+
+      // 每帧更新实时数据
+      engine.on('*', () => {
+        updateLiveData();
+      });
+
+      updateLiveData();
+
+      // ========== 数据记录 ==========
+      const dataTableBody = document.getElementById('data-table-body');
+
+      function renderDataTable() {
+        const records = engine.getState().dataRecords;
+        if (records.length === 0) {
+          dataTableBody.innerHTML = '<tr class="empty-table"><td colspan="6">暂无数据，请先在仿真模块中记录数据</td></tr>';
+          return;
+        }
+        dataTableBody.innerHTML = records.map(r => `
+          <tr>
+            <td>${r.id}</td>
+            <td>${r.U_in.toFixed(2)}</td>
+            <td>${r.U_out.toFixed(4)}</td>
+            <td>${r.gain}×</td>
+            <td>${r.K.toFixed(5)}</td>
+            <td>${r.note}</td>
+          </tr>
+        `).join('');
+      }
+
+      engine.on('record', renderDataTable);
+      engine.on('clear', renderDataTable);
+
+      document.getElementById('btn-record-current').addEventListener('click', () => {
+        engine.recordData();
+        showToast('数据已记录');
+      });
+
+      document.getElementById('btn-record-manual').addEventListener('click', () => {
+        engine.recordData();
+        showToast('数据已记录');
+      });
+
+      document.getElementById('btn-auto-record').addEventListener('click', function() {
+        const isAuto = engine.getState().isAutoRecording;
+        engine.setParam('isAutoRecording', !isAuto);
+        this.textContent = !isAuto ? '⏸ 停止自动记录' : '⏱ 自动记录（每2秒）';
+        this.classList.toggle('primary', !isAuto);
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        const csv = engine.exportCSV();
+        if (engine.getState().dataRecords.length === 0) {
+          showToast('暂无数据可导出', 'warning');
+          return;
+        }
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '迈克尔逊干涉仪实验数据.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('CSV 文件已导出');
+      });
+
+      document.getElementById('btn-clear-records').addEventListener('click', () => {
+        if (engine.getState().dataRecords.length === 0) return;
+        if (confirm('确定要清空所有数据记录吗？此操作不可撤销。')) {
+          engine.clearRecords();
+          showToast('数据已清空');
+        }
+      });
+
+      // ========== 数据分析 ==========
+      function refreshAnalysisChart() {
+        const records = engine.getState().dataRecords;
+        const reg = engine.linearRegression();
+
+        // 更新统计信息
+        document.getElementById('stat-count').textContent = records.length + ' 个';
+        if (reg) {
+          document.getElementById('stat-formula').textContent = reg.formula;
+          document.getElementById('stat-r2').textContent = reg.rSquared.toFixed(4);
+          document.getElementById('stat-k').textContent = reg.slope.toFixed(6) + ' V/mV';
+
+          const unc = engine.calculateUncertainty();
+          if (unc) {
+            document.getElementById('stat-ua').textContent = unc.uA.toFixed(6) + ' V/mV';
+            document.getElementById('stat-ub').textContent = unc.uB.toFixed(6) + ' V/mV';
+            document.getElementById('stat-uc').textContent = unc.uC.toFixed(6) + ' V/mV';
+          }
+        } else {
+          document.getElementById('stat-formula').textContent = '—';
+          document.getElementById('stat-r2').textContent = '—';
+          document.getElementById('stat-k').textContent = '—';
+          document.getElementById('stat-ua').textContent = '—';
+          document.getElementById('stat-ub').textContent = '—';
+          document.getElementById('stat-uc').textContent = '—';
+        }
+
+        // 绘制 Chart.js 图表
+        const ctx = document.getElementById('chart-analysis').getContext('2d');
+        if (analysisChart) {
+          analysisChart.destroy();
+        }
+
+        if (records.length === 0) {
+          document.getElementById('chart-analysis').style.display = 'none';
+          return;
+        }
+        document.getElementById('chart-analysis').style.display = 'block';
+
+        const scatterData = records.map(r => ({ x: r.U_in, y: r.U_out }));
+
+        // 拟合线
+        const fitPoints = [];
+        if (reg) {
+          const minX = Math.min(...records.map(r => r.U_in));
+          const maxX = Math.max(...records.map(r => r.U_in));
+          fitPoints.push({ x: minX, y: reg.slope * minX + reg.intercept });
+          fitPoints.push({ x: maxX, y: reg.slope * maxX + reg.intercept });
+        }
+
+        analysisChart = new Chart(ctx, {
+          type: 'scatter',
+          data: {
+            datasets: [
+              {
+                label: '测量数据点',
+                data: scatterData,
+                backgroundColor: 'rgba(0, 212, 255, 0.7)',
+                borderColor: '#00d4ff',
+                borderWidth: 1,
+                pointRadius: 5,
+                pointHoverRadius: 8,
+                order: 2,
+              },
+              {
+                label: reg ? `拟合线: ${reg.formula}` : '拟合线',
+                data: fitPoints,
+                type: 'line',
+                borderColor: '#00ff88',
+                borderWidth: 2,
+                borderDash: [],
+                pointRadius: 0,
+                fill: false,
+                order: 1,
+                tension: 0,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                labels: {
+                  color: '#8899aa',
+                  font: { family: '"Microsoft YaHei", sans-serif' },
+                },
+              },
+              title: {
+                display: true,
+                text: '输入电压 U_in (mV) vs 输出电压 U_out (V)',
+                color: '#e0e8f0',
+                font: { family: '"Microsoft YaHei", sans-serif', size: 14 },
+              },
+            },
+            scales: {
+              x: {
+                title: {
+                  display: true,
+                  text: '输入电压 U_in (mV)',
+                  color: '#8899aa',
+                },
+                ticks: { color: '#8899aa' },
+                grid: { color: 'rgba(255,255,255,0.05)' },
+              },
+              y: {
+                title: {
+                  display: true,
+                  text: '输出电压 U_out (V)',
+                  color: '#8899aa',
+                },
+                ticks: { color: '#8899aa' },
+                grid: { color: 'rgba(255,255,255,0.05)' },
+              },
+            },
+          },
+        });
+      }
+
+      // ========== 标定模块 ==========
+      function updateCalibrationUI() {
+        const state = engine.getState();
+        const current = engine.getCurrentCalibrationSignal();
+        document.getElementById('cal-current-signal').textContent = current !== null ? current + ' mV' : '完成';
+        document.getElementById('cal-progress').textContent = state.calibrationStep + '/6';
+
+        // 渲染标定点表格
+        const tbody = document.getElementById('cal-table-body');
+        const results = state.calibrationResults;
+        if (results.length === 0) {
+          tbody.innerHTML = '<tr class="empty-table"><td colspan="4">暂无标定数据</td></tr>';
+        } else {
+          tbody.innerHTML = results.map(r => `
+            <tr>
+              <td>${r.step}</td>
+              <td>${r.U_in}</td>
+              <td>${r.U_out}</td>
+              <td>${r.K_computed}</td>
+            </tr>
+          `).join('');
+        }
+      }
+
+      engine.on('calibration', updateCalibrationUI);
+      engine.on('calibration-reset', () => {
+        updateCalibrationUI();
+        document.getElementById('cal-result').style.display = 'none';
+      });
+
+      document.getElementById('btn-cal-record').addEventListener('click', () => {
+        const current = engine.getCurrentCalibrationSignal();
+        if (current === null) {
+          showToast('标定已完成，请重置后重新开始', 'warning');
+          return;
+        }
+        // 设置输入幅值为当前标定信号
+        engine.setParam('inputAmplitude', current);
+        document.getElementById('slider-amplitude').value = current;
+        document.getElementById('val-amplitude').textContent = current.toFixed(1);
+        engine.recordCalibrationPoint();
+        updateCalibrationUI();
+        updateLiveData();
+        showToast(`标定点 ${current} mV 已记录`);
+      });
+
+      document.getElementById('btn-cal-finish').addEventListener('click', () => {
+        const result = engine.finishCalibration();
+        if (!result) {
+          showToast('请先记录至少一个标定点', 'warning');
+          return;
+        }
+        document.getElementById('cal-result').style.display = 'block';
+        document.getElementById('cal-result-text').innerHTML =
+          `K = ${result.K_calibrated} ± ${result.K_uncertainty} V/mV &nbsp;（${result.points.length} 个标定点）`;
+        showToast('标定完成！');
+      });
+
+      document.getElementById('btn-cal-reset').addEventListener('click', () => {
+        engine.resetCalibration();
+        updateCalibrationUI();
+        document.getElementById('cal-result').style.display = 'none';
+        showToast('标定已重置');
+      });
+
+      updateCalibrationUI();
+
+      // ========== 反演模块 ==========
+      let unknownRealValue = null;
+
+      document.getElementById('btn-generate-unknown').addEventListener('click', () => {
+        unknownRealValue = engine.generateUnknownSignal();
+        document.getElementById('inversion-status').innerHTML =
+          '未知信号已生成！请切换到<a href="#" style="color:#00d4ff;" onclick="document.querySelector(\'[data-tab=simulation]\').click();return false;">虚拟仿真</a>模块观察输出波形，估算原始信号幅值。';
+        document.getElementById('slider-guess').disabled = false;
+        document.getElementById('btn-verify').disabled = false;
+        document.getElementById('inversion-result').style.display = 'none';
+        document.getElementById('val-guess').textContent = '—';
+        showToast('未知信号已生成，请观察波形进行估算');
+      });
+
+      document.getElementById('slider-guess').addEventListener('input', function() {
+        document.getElementById('val-guess').textContent = parseFloat(this.value).toFixed(1);
+      });
+
+      document.getElementById('btn-verify').addEventListener('click', () => {
+        if (unknownRealValue === null) {
+          showToast('请先生成未知信号', 'warning');
+          return;
+        }
+        const guess = parseFloat(document.getElementById('slider-guess').value);
+        const result = engine.verifyUnknownSignal(guess);
+
+        document.getElementById('inversion-result').style.display = 'block';
+        document.getElementById('inv-real').textContent = result.real;
+        document.getElementById('inv-guess').textContent = result.guess;
+        document.getElementById('inv-error').textContent = result.error.toFixed(2);
+        document.getElementById('inv-rel-error').textContent = result.relativeError;
+        document.getElementById('inv-rating').textContent = result.rating;
+
+        const ratingEl = document.getElementById('inv-rating');
+        ratingEl.className = 'rating';
+        switch (result.rating) {
+          case '优秀': ratingEl.classList.add('excellent'); break;
+          case '良好': ratingEl.classList.add('good'); break;
+          case '合格': ratingEl.classList.add('pass'); break;
+          default: ratingEl.classList.add('fail');
+        }
+      });
+
+      // ========== Toast 消息 ==========
+      function showToast(message, type = 'info') {
+        const existing = document.querySelector('.toast');
+        if (existing) existing.remove();
+
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.textContent = message;
+        const colors = {
+          info: 'var(--accent)',
+          warning: 'var(--warning)',
+          error: 'var(--danger)',
+        };
+        toast.style.cssText = `
+          position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+          background: var(--bg-secondary); color: ${colors[type] || colors.info};
+          padding: 10px 24px; border-radius: var(--radius); border: 1px solid ${colors[type] || colors.info};
+          font-size: 0.85rem; z-index: 9999; font-family: inherit;
+          animation: fadeIn 0.3s ease;
+        `;
+        document.body.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.3s';
+          setTimeout(() => toast.remove(), 300);
+        }, 2000);
+      }
+
+      // ========== 页面加载完成 ==========
+      console.log('✅ 迈克尔逊干涉仪虚拟仿真实验平台已就绪');
+      console.log('   📖 实验概述 | 🎮 虚拟仿真 | 📊 数据记录 | 📈 数据分析 | 🎯 标定与反演');
+    })();
+  </script>
+</body>
+</html>
